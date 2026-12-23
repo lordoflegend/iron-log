@@ -10,6 +10,7 @@ import {
 } from '@/types/workout';
 import { ExerciseModal } from '@/components/exercises/ExerciseModal';
 import { ExerciseLogo } from '@/components/exercises/ExerciseLogo';
+import { matchesExerciseQuery } from '@/utils/exerciseSearch';
 
 const PICKER_MUSCLES: MuscleGroup[] = [
   'chest',
@@ -54,7 +55,6 @@ export function ExercisePickerModal({
 
   const filtered = useMemo(() => {
     if (!exercises) return [];
-    const normalized = query.trim().toLowerCase();
     return exercises.filter((ex) => {
       if (selectedMuscle !== 'all') {
         if (
@@ -67,11 +67,8 @@ export function ExercisePickerModal({
       if (selectedEquipment !== 'all' && ex.equipment !== selectedEquipment) {
         return false;
       }
-      if (normalized) {
-        const hay = `${ex.name} ${MUSCLE_GROUP_LABELS[ex.primaryMuscle]} ${
-          EQUIPMENT_LABELS[ex.equipment]
-        }`.toLowerCase();
-        if (!hay.includes(normalized)) return false;
+      if (!matchesExerciseQuery(ex, query)) {
+        return false;
       }
       return true;
     });

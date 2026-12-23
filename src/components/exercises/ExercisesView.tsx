@@ -12,6 +12,7 @@ import {
 import { ExerciseModal } from './ExerciseModal';
 import { ExerciseDetailModal } from './ExerciseDetailModal';
 import { ExerciseLogo } from './ExerciseLogo';
+import { matchesExerciseQuery } from '@/utils/exerciseSearch';
 
 const ALL_MUSCLES: MuscleGroup[] = [
   'chest',
@@ -48,7 +49,6 @@ export function ExercisesView() {
 
   const filteredExercises = useMemo(() => {
     if (!exercises) return [];
-    const normalized = query.trim().toLowerCase();
 
     return exercises.filter((ex) => {
       if (customOnly && !ex.isCustom) return false;
@@ -60,11 +60,8 @@ export function ExercisesView() {
       if (selectedEquipment !== 'all' && ex.equipment !== selectedEquipment) {
         return false;
       }
-      if (normalized) {
-        const hay = `${ex.name} ${MUSCLE_GROUP_LABELS[ex.primaryMuscle]} ${
-          EQUIPMENT_LABELS[ex.equipment]
-        }`.toLowerCase();
-        if (!hay.includes(normalized)) return false;
+      if (!matchesExerciseQuery(ex, query)) {
+        return false;
       }
       return true;
     });

@@ -27,7 +27,9 @@ import {
   formatElapsedTime,
 } from '@/utils/workoutMetrics';
 import { saveWorkoutAsNewRoutine } from '@/utils/routineHelpers';
+import { computeMuscleHeatmap } from '@/utils/muscleHeatmap';
 import { ExerciseLogo } from '@/components/exercises/ExerciseLogo';
+import { MuscleBodyMap } from '@/components/exercises/MuscleBodyMap';
 
 const SET_BADGE_COLORS: Record<SetType, string> = {
   normal: 'bg-slate-800 text-slate-300 border-slate-700',
@@ -66,6 +68,11 @@ export function WorkoutDetailModal({
   const exerciseById = useMemo(
     () => new Map((allExercises ?? []).map((e) => [e.id, e])),
     [allExercises]
+  );
+
+  const sessionHeatmap = useMemo(
+    () => computeMuscleHeatmap(workout.exercises, exerciseById),
+    [workout.exercises, exerciseById]
   );
 
   const weightUnit = settings?.weightUnit ?? 'kg';
@@ -296,11 +303,31 @@ export function WorkoutDetailModal({
               className="w-full rounded-xl bg-[#121927] border border-slate-800 px-3.5 py-2 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-blue-500 resize-none"
             />
           ) : (
-            workout.notes && (
-              <p className="text-xs text-slate-300 bg-[#121927] border border-slate-800/90 rounded-xl px-3.5 py-2.5 leading-relaxed">
-                {workout.notes}
-              </p>
-            )
+            <>
+              {workout.notes && (
+                <p className="text-xs text-slate-300 bg-[#121927] border border-slate-800/90 rounded-xl px-3.5 py-2.5 leading-relaxed">
+                  {workout.notes}
+                </p>
+              )}
+              {sessionHeatmap.breakdown.length > 0 && (
+                <div className="space-y-2">
+                  <MuscleBodyMap heatmap={sessionHeatmap.heatmap} compact />
+                  <div className="flex flex-wrap gap-1.5">
+                    {sessionHeatmap.breakdown
+                      .filter((r) => r.primarySets > 0)
+                      .map((row) => (
+                        <span
+                          key={row.muscle}
+                          className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/15 border border-blue-500/30 text-blue-200 tabular-nums"
+                        >
+                          {row.label} &middot; {row.primarySets} set
+                          {row.primarySets === 1 ? '' : 's'}
+                        </span>
+                      ))}
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {/* Exercise Breakdown */}

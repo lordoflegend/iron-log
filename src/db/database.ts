@@ -37,9 +37,13 @@ let seedPromise: Promise<void> | null = null;
 export function ensureDatabaseSeeded(): Promise<void> {
   if (!seedPromise) {
     seedPromise = (async () => {
-      const exerciseCount = await db.exercises.count();
-      if (exerciseCount === 0) {
-        await db.exercises.bulkPut(buildSeedExercises());
+      const seedExercises = buildSeedExercises();
+      const existingIds = new Set(
+        (await db.exercises.toCollection().primaryKeys()) as string[]
+      );
+      const missingSeeds = seedExercises.filter((ex) => !existingIds.has(ex.id));
+      if (missingSeeds.length > 0) {
+        await db.exercises.bulkPut(missingSeeds);
       }
 
       const existingSettings = await db.settings.get('default');

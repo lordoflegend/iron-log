@@ -19,6 +19,7 @@ import {
 } from '@/utils/routineHelpers';
 import { RoutineCard } from '@/components/routines/RoutineCard';
 import { RoutineEditorModal } from '@/components/routines/RoutineEditorModal';
+import { RoutineDetailModal } from '@/components/routines/RoutineDetailModal';
 import { WorkoutDetailModal } from '@/components/history/WorkoutDetailModal';
 
 export function WorkoutView() {
@@ -46,10 +47,21 @@ export function WorkoutView() {
     null
   );
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string | null>(null);
+  const [selectedRoutineId, setSelectedRoutineId] = useState<string | null>(null);
 
   const selectedWorkout = useMemo(
     () => (recentWorkouts ?? []).find((w) => w.id === selectedWorkoutId) ?? null,
     [recentWorkouts, selectedWorkoutId]
+  );
+
+  const selectedRoutine = useMemo(
+    () => (routines ?? []).find((r) => r.id === selectedRoutineId) ?? null,
+    [routines, selectedRoutineId]
+  );
+
+  const folderNameById = useMemo(
+    () => new Map((folders ?? []).map((f) => [f.id, f.name])),
+    [folders]
   );
 
   const exerciseNameById = useMemo(
@@ -183,6 +195,7 @@ export function WorkoutView() {
                 routine={routine}
                 exerciseNameById={exerciseNameById}
                 folders={folders ?? []}
+                onOpen={(r) => setSelectedRoutineId(r.id)}
                 onStart={handleStartRoutine}
                 onEdit={(r) => {
                   setEditingRoutine(r);
@@ -289,6 +302,24 @@ export function WorkoutView() {
           </div>
         )}
       </section>
+
+      {/* Routine Detail Preview Modal */}
+      {selectedRoutine && (
+        <RoutineDetailModal
+          routine={selectedRoutine}
+          folderName={
+            selectedRoutine.folderId
+              ? folderNameById.get(selectedRoutine.folderId)
+              : undefined
+          }
+          onClose={() => setSelectedRoutineId(null)}
+          onStart={handleStartRoutine}
+          onEdit={(r) => {
+            setEditingRoutine(r);
+            setShowCreateRoutine(true);
+          }}
+        />
+      )}
 
       {/* Routine Editor */}
       {showCreateRoutine && (

@@ -14,6 +14,7 @@ interface RoutineCardProps {
   routine: Routine;
   exerciseNameById: Map<string, string>;
   folders: RoutineFolder[];
+  onOpen?: (routine: Routine) => void;
   onStart: (routine: Routine) => void;
   onEdit: (routine: Routine) => void;
   onDuplicate: (routine: Routine) => void;
@@ -25,6 +26,7 @@ export function RoutineCard({
   routine,
   exerciseNameById,
   folders,
+  onOpen,
   onStart,
   onEdit,
   onDuplicate,
@@ -42,7 +44,12 @@ export function RoutineCard({
   const overflowCount = Math.max(0, routine.exercises.length - previewNames.length);
 
   return (
-    <article className="bg-[#121927] border border-slate-800/90 rounded-2xl p-4 space-y-3 hover:border-slate-700/80 transition-colors">
+    <article
+      onClick={() => onOpen?.(routine)}
+      className={`bg-[#121927] border border-slate-800/90 rounded-2xl p-4 space-y-3 hover:border-slate-700/80 transition-colors ${
+        onOpen ? 'cursor-pointer hover:bg-[#151e30]' : ''
+      }`}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 className="text-[15px] font-bold text-white leading-snug truncate">
@@ -55,7 +62,7 @@ export function RoutineCard({
           </p>
         </div>
 
-        <div className="relative">
+        <div className="relative" onClick={(e) => e.stopPropagation()}>
           <button
             type="button"
             onClick={() => {
@@ -198,7 +205,10 @@ export function RoutineCard({
       {/* Start Routine CTA */}
       <button
         type="button"
-        onClick={() => onStart(routine)}
+        onClick={(e) => {
+          e.stopPropagation();
+          onStart(routine);
+        }}
         className="w-full py-2.5 rounded-xl bg-blue-500/15 hover:bg-blue-500 border border-blue-500/30 hover:border-blue-500 text-blue-300 hover:text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
       >
         <Play className="w-3.5 h-3.5 fill-current" />

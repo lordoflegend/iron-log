@@ -94,6 +94,22 @@ const SEED_LIST: SeedExerciseInput[] = [
     equipment: 'smith_machine',
     instructions: 'Position bench so bar touches upper chest, lower with control and press.',
   },
+  {
+    id: 'ex-incline-dumbbell-fly',
+    name: 'Incline Chest Fly (Dumbbell)',
+    primaryMuscle: 'chest',
+    secondaryMuscles: ['shoulders'],
+    equipment: 'dumbbell',
+    instructions: 'Set bench to 30°, lower dumbbells wide with a soft elbow bend until a deep stretch, then arc together.',
+  },
+  {
+    id: 'ex-dumbbell-pullover',
+    name: 'Dumbbell Pullover',
+    primaryMuscle: 'chest',
+    secondaryMuscles: ['lats', 'triceps'],
+    equipment: 'dumbbell',
+    instructions: 'Hold one dumbbell with both hands over chest, lower in an arc behind head with soft elbows, pull back over chest.',
+  },
 
   // Back & Lats
   {
@@ -222,12 +238,28 @@ const SEED_LIST: SeedExerciseInput[] = [
     instructions: 'Brace glutes and core, press bar straight overhead moving head slightly out of the path.',
   },
   {
+    id: 'ex-overhead-press-dumbbell',
+    name: 'Overhead Press (Dumbbell)',
+    primaryMuscle: 'shoulders',
+    secondaryMuscles: ['triceps', 'traps', 'abdominals'],
+    equipment: 'dumbbell',
+    instructions: 'Standing or seated upright, keep elbows slightly forward of torso, press dumbbells smoothly overhead.',
+  },
+  {
     id: 'ex-shoulder-press-dumbbell',
     name: 'Seated Shoulder Press (Dumbbell)',
     primaryMuscle: 'shoulders',
     secondaryMuscles: ['triceps'],
     equipment: 'dumbbell',
     instructions: 'Set bench to ~80°, keep elbows slightly in front of torso, press overhead.',
+  },
+  {
+    id: 'ex-front-raise-dumbbell',
+    name: 'Front Raise (Dumbbell)',
+    primaryMuscle: 'shoulders',
+    secondaryMuscles: ['chest'],
+    equipment: 'dumbbell',
+    instructions: 'Raise dumbbells smoothly to shoulder height with soft elbows and controlled lowering.',
   },
   {
     id: 'ex-shoulder-press-machine',
@@ -335,6 +367,22 @@ const SEED_LIST: SeedExerciseInput[] = [
     equipment: 'cable',
     instructions: 'Keep constant cable tension through the bottom and top of every rep.',
   },
+  {
+    id: 'ex-bayesian-cable-curl',
+    name: 'Bayesian Cable Curl',
+    primaryMuscle: 'biceps',
+    secondaryMuscles: ['forearms'],
+    equipment: 'cable',
+    instructions: 'Face away from a low pulley with arm extended slightly behind torso, curl forward for maximum stretch.',
+  },
+  {
+    id: 'ex-concentration-curl',
+    name: 'Concentration Curl (Dumbbell)',
+    primaryMuscle: 'biceps',
+    secondaryMuscles: ['forearms'],
+    equipment: 'dumbbell',
+    instructions: 'Brace elbow firmly against inner thigh, curl dumbbell smoothly without swinging.',
+  },
 
   // Triceps
   {
@@ -360,6 +408,14 @@ const SEED_LIST: SeedExerciseInput[] = [
     secondaryMuscles: [],
     equipment: 'cable',
     instructions: 'Face away from pulley, lean slightly forward, extend elbows overhead for a deep stretch.',
+  },
+  {
+    id: 'ex-overhead-tricep-ext-dumbbell',
+    name: 'Overhead Triceps Extension (Dumbbell)',
+    primaryMuscle: 'triceps',
+    secondaryMuscles: [],
+    equipment: 'dumbbell',
+    instructions: 'Hold dumbbell overhead with elbows tucked in, lower slowly behind head and press to lockout.',
   },
   {
     id: 'ex-skullcrusher-ez',
@@ -537,6 +593,38 @@ const SEED_LIST: SeedExerciseInput[] = [
     secondaryMuscles: [],
     equipment: 'machine',
     instructions: 'Push knees outward smoothly against pads, pause briefly, return with control.',
+  },
+  {
+    id: 'ex-hip-adduction',
+    name: 'Hip Adduction (Machine)',
+    primaryMuscle: 'quadriceps',
+    secondaryMuscles: ['glutes'],
+    equipment: 'machine',
+    instructions: 'Squeeze pads smoothly together using inner thighs, control the return to a stretch.',
+  },
+  {
+    id: 'ex-sumo-deadlift-barbell',
+    name: 'Sumo Deadlift (Barbell)',
+    primaryMuscle: 'glutes',
+    secondaryMuscles: ['quadriceps', 'hamstrings', 'lower_back', 'back'],
+    equipment: 'barbell',
+    instructions: 'Wide stance with toes turned out, grip inside knees, keep chest tall and push floor apart.',
+  },
+  {
+    id: 'ex-pendlay-row',
+    name: 'Pendlay Row (Barbell)',
+    primaryMuscle: 'back',
+    secondaryMuscles: ['lats', 'biceps', 'lower_back'],
+    equipment: 'barbell',
+    instructions: 'Torso parallel to floor, pull bar explosively from dead stop on floor to lower chest each rep.',
+  },
+  {
+    id: 'ex-chest-supported-db-row',
+    name: 'Chest Supported Row (Dumbbell)',
+    primaryMuscle: 'back',
+    secondaryMuscles: ['lats', 'biceps'],
+    equipment: 'dumbbell',
+    instructions: 'Lie chest-down on a 30° incline bench, row dumbbells toward hips and squeeze shoulder blades.',
   },
   {
     id: 'ex-kettlebell-swing',

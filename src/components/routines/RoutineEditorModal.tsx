@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
+  Activity,
   ArrowDown,
   ArrowUp,
+  ChevronDown,
+  ChevronUp,
   Dumbbell,
   Folder,
   Link2,
@@ -25,8 +28,10 @@ import type {
 } from '@/types/workout';
 import { formatRestDuration } from '@/utils/workoutMetrics';
 import { formatRepTarget, parseRepTarget } from '@/utils/routineHelpers';
+import { computeMuscleHeatmap } from '@/utils/muscleHeatmap';
 import { ExercisePickerModal } from '@/components/workout/ExercisePickerModal';
 import { ExerciseLogo } from '@/components/exercises/ExerciseLogo';
+import { MuscleBodyMap } from '@/components/exercises/MuscleBodyMap';
 
 const REST_PRESETS = [0, 30, 60, 90, 120, 180, 300];
 
@@ -93,6 +98,7 @@ export function RoutineEditorModal({
     return map;
   });
   const [openSetTypeId, setOpenSetTypeId] = useState<string | null>(null);
+  const [showMusclePreview, setShowMusclePreview] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -101,6 +107,11 @@ export function RoutineEditorModal({
     for (const ex of allExercises ?? []) map.set(ex.id, ex);
     return map;
   }, [allExercises]);
+
+  const musclePreview = useMemo(
+    () => computeMuscleHeatmap(exercises, exerciseById),
+    [exercises, exerciseById]
+  );
 
   const supersetColorMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -387,6 +398,56 @@ export function RoutineEditorModal({
               />
             </div>
           </div>
+
+          {/* Live Collapsible Muscle Target Preview */}
+          {exercises.length > 0 && (
+            <div className="bg-[#121927] border border-slate-800/90 rounded-2xl overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setShowMusclePreview((v) => !v)}
+                className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Activity className="w-4 h-4 text-blue-400 shrink-0" />
+                  <span className="text-xs font-bold text-slate-200">
+                    Targeted Muscles Preview
+                  </span>
+                  <span className="text-[11px] text-slate-500 truncate">
+                    ({musclePreview.breakdown
+                      .filter((b) => b.primarySets > 0)
+                      .slice(0, 3)
+                      .map((b) => b.label)
+                      .join(', ')})
+                  </span>
+                </div>
+                {showMusclePreview ? (
+                  <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                )}
+              </button>
+              {showMusclePreview && (
+                <div className="px-4 pb-4 space-y-2.5">
+                  <MuscleBodyMap heatmap={musclePreview.heatmap} compact />
+                  <div className="flex flex-wrap gap-1.5">
+                    {musclePreview.breakdown.map((row) => (
+                      <span
+                        key={row.muscle}
+                        className={`px-2 py-0.5 rounded-md text-[11px] border tabular-nums ${
+                          row.primarySets > 0
+                            ? 'bg-blue-500/15 border-blue-500/30 text-blue-200 font-semibold'
+                            : 'bg-slate-900 border-slate-800 text-slate-400'
+                        }`}
+                      >
+                        {row.label}
+                        {row.primarySets > 0 ? ` · ${row.primarySets}` : ''}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Exercise Cards */}
           {exercises.length === 0 ? (

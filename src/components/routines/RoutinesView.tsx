@@ -22,6 +22,7 @@ import {
 } from '@/utils/routineHelpers';
 import { RoutineCard } from './RoutineCard';
 import { RoutineEditorModal } from './RoutineEditorModal';
+import { RoutineDetailModal } from './RoutineDetailModal';
 
 export function RoutinesView() {
   const folders = useLiveQuery(() => db.routineFolders.orderBy('order').toArray());
@@ -54,7 +55,18 @@ export function RoutinesView() {
   const [pendingStartRoutine, setPendingStartRoutine] = useState<Routine | null>(
     null
   );
+  const [selectedRoutineId, setSelectedRoutineId] = useState<string | null>(null);
   const [loadingStarter, setLoadingStarter] = useState(false);
+
+  const selectedRoutine = useMemo(
+    () => (routines ?? []).find((r) => r.id === selectedRoutineId) ?? null,
+    [routines, selectedRoutineId]
+  );
+
+  const folderNameById = useMemo(
+    () => new Map((folders ?? []).map((f) => [f.id, f.name])),
+    [folders]
+  );
 
   const exerciseNameById = useMemo(
     () => new Map((exercises ?? []).map((e) => [e.id, e.name])),
@@ -323,6 +335,7 @@ export function RoutinesView() {
                           routine={routine}
                           exerciseNameById={exerciseNameById}
                           folders={folders ?? []}
+                          onOpen={(r) => setSelectedRoutineId(r.id)}
                           onStart={handleStartRoutine}
                           onEdit={(r) =>
                             setEditorState({
@@ -357,6 +370,7 @@ export function RoutinesView() {
                     routine={routine}
                     exerciseNameById={exerciseNameById}
                     folders={folders ?? []}
+                    onOpen={(r) => setSelectedRoutineId(r.id)}
                     onStart={handleStartRoutine}
                     onEdit={(r) =>
                       setEditorState({
@@ -374,6 +388,27 @@ export function RoutinesView() {
             </section>
           )}
         </div>
+      )}
+
+      {/* Routine Detail Preview Modal */}
+      {selectedRoutine && (
+        <RoutineDetailModal
+          routine={selectedRoutine}
+          folderName={
+            selectedRoutine.folderId
+              ? folderNameById.get(selectedRoutine.folderId)
+              : undefined
+          }
+          onClose={() => setSelectedRoutineId(null)}
+          onStart={handleStartRoutine}
+          onEdit={(r) =>
+            setEditorState({
+              open: true,
+              existing: r,
+              initialFolderId: r.folderId ?? null,
+            })
+          }
+        />
       )}
 
       {/* Routine Editor Modal */}
