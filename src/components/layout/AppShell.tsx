@@ -1,12 +1,18 @@
 import type { ReactNode } from 'react';
 import {
+  Cloud,
+  CloudOff,
   Dumbbell,
   History,
   LayoutList,
   Play,
+  RefreshCw,
   SlidersHorizontal,
 } from 'lucide-react';
 import { useUiStore, type AppTab } from '@/store/uiStore';
+import { useSyncStore } from '@/store/syncStore';
+import { syncWithCloud } from '@/utils/cloudSync';
+import { formatRelativeDate } from '@/utils/routineHelpers';
 
 interface NavItem {
   id: AppTab;
@@ -29,6 +35,8 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   const activeTab = useUiStore((s) => s.activeTab);
   const setActiveTab = useUiStore((s) => s.setActiveTab);
+  const syncStatus = useSyncStore((s) => s.status);
+  const lastSyncedAt = useSyncStore((s) => s.lastSyncedAt);
 
   return (
     <div className="min-h-screen bg-[#0b0f17] text-slate-100 flex flex-col md:flex-row">
@@ -71,17 +79,62 @@ export function AppShell({ children }: AppShellProps) {
         </nav>
 
         <div className="p-4 border-t border-slate-800/80">
-          <div className="rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span className="text-xs font-medium text-slate-300">
-                Local-First Storage
-              </span>
+          <button
+            type="button"
+            onClick={() => void syncWithCloud()}
+            className="w-full text-left rounded-xl bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800 px-3.5 py-2.5 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                {syncStatus === 'syncing' ? (
+                  <RefreshCw className="w-3.5 h-3.5 text-blue-400 animate-spin shrink-0" />
+                ) : syncStatus === 'offline' ? (
+                  <CloudOff className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                ) : (
+                  <Cloud
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      syncStatus === 'error'
+                        ? 'text-rose-400'
+                        : syncStatus === 'synced'
+                          ? 'text-emerald-400'
+                          : 'text-slate-400'
+                    }`}
+                  />
+                )}
+                <span className="text-xs font-medium text-slate-300 truncate">
+                  {syncStatus === 'syncing'
+                    ? 'Syncing...'
+                    : syncStatus === 'offline'
+                      ? 'Offline Mode'
+                      : syncStatus === 'error'
+                        ? 'Sync Error'
+                        : syncStatus === 'local-only'
+                          ? 'Local Dev Mode'
+                          : 'Cloud Sync'}
+                </span>
+              </div>
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  syncStatus === 'synced'
+                    ? 'bg-emerald-400'
+                    : syncStatus === 'syncing'
+                      ? 'bg-blue-400 animate-pulse'
+                      : syncStatus === 'offline'
+                        ? 'bg-amber-400'
+                        : syncStatus === 'error'
+                          ? 'bg-rose-400'
+                          : 'bg-slate-500'
+                }`}
+              />
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Data saved offline in IndexedDB.
+            <p className="text-[11px] text-slate-500 mt-1 truncate">
+              {syncStatus === 'local-only'
+                ? 'Syncs on deployed Vercel URL'
+                : lastSyncedAt
+                  ? `Synced ${formatRelativeDate(lastSyncedAt)}`
+                  : 'Tap to sync with cloud'}
             </p>
-          </div>
+          </button>
         </div>
       </aside>
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ensureDatabaseSeeded } from '@/db/database';
+import { useAutoSync } from '@/hooks/useAutoSync';
 import { useUiStore } from '@/store/uiStore';
 import { AppShell } from '@/components/layout/AppShell';
 import { ExercisesView } from '@/components/exercises/ExercisesView';
@@ -24,6 +25,8 @@ export function App() {
       mounted = false;
     };
   }, []);
+
+  useAutoSync(ready);
 
   if (!ready) {
     return (

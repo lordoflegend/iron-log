@@ -144,6 +144,7 @@ export interface UserSettings {
   defaultRestTimerSec: number;
   keepScreenAwake: boolean;
   showRpe: boolean;
+  updatedAt?: number;
 }
 
 export const MUSCLE_GROUP_LABELS: Record<MuscleGroup, string> = {

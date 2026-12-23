@@ -10,6 +10,8 @@
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
+    "@vercel/functions": "^4.0.7",
     "dexie": "^4.0.11",
     "dexie-react-hooks": "^4.2.0",
     "lucide-react": "^0.511.0",
